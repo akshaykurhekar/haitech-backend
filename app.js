@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import nodemailer from "nodemailer";
 import dotenv from "dotenv";
+import path from "path";
 
 dotenv.config();
 
@@ -55,37 +56,138 @@ app.post("/send-email", async (req, res) => {
     },
   });
 
-  // Professional HTML email
-  const emailHtml = `
-    <div style="font-family: Arial, sans-serif; background:#f4f4f7; padding:20px;">
-      <div style="max-width:600px; margin:auto; background:#ffffff; border-radius:8px; padding:20px; border:1px solid #e0e0e0;">
-        
-        <h2 style="color:#333; text-align:center; margin-bottom:20px;">
-           New Contact Inquiry – Haitech Website
-        </h2>
+const emailHtml = `
+  <!DOCTYPE html>
+  <html>
+  <head>
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+  </head>
 
-        <table style="width:100%; border-collapse:collapse;">
-          <tr><td style="padding:10px; font-weight:bold; width:150px; color:#555;">Name</td><td style="padding:10px; background:#f7f7f7; border-radius:4px;">${fullName}</td></tr>
-          <tr><td style="padding:10px; font-weight:bold; color:#555;">Email</td><td style="padding:10px; background:#f7f7f7; border-radius:4px;">${email}</td></tr>
-          <tr><td style="padding:10px; font-weight:bold; color:#555;">Company</td><td style="padding:10px; background:#f7f7f7; border-radius:4px;">${company}</td></tr>
-          <tr><td style="padding:10px; font-weight:bold; color:#555;">Designation</td><td style="padding:10px; background:#f7f7f7; border-radius:4px;">${designation}</td></tr>
-          <tr><td style="padding:10px; font-weight:bold; color:#555;">Message</td><td style="padding:10px; background:#f7f7f7; border-radius:4px;">${message}</td></tr>
+  <body style="
+      margin:0;
+      padding:20px;
+      font-family:Arial, sans-serif;
+      background:#F5F7FA;
+      color:#22252A;
+    ">
+
+    <div style="
+        max-width:650px;
+        margin:auto;
+        background:#FFFFFF;
+        border-radius:12px;
+        border:1px solid #E5E7EB;
+        overflow:hidden;
+      ">
+
+      <!-- Brand Name Header -->
+      <div style="text-align:center; padding:30px 20px;">
+        <h1 style="
+            margin:0;
+            font-size:26px;
+            color:#1F3B57;
+            font-weight:700;
+            letter-spacing:0.5px;
+          ">
+          Haitech Solutions
+        </h1>
+      </div>
+
+      <!-- Inquiry Header Section -->
+      <div style="
+          background:#CFE9F7;
+          padding:25px;
+          text-align:center;
+        ">
+        <h2 style="margin:0; color:#1F3B57; font-size:22px; font-weight:600;">
+          New Contact Inquiry
+        </h2>
+        <p style="margin-top:8px; color:#4A5563; font-size:14px;">
+          Message submitted via Haitech Website
+        </p>
+      </div>
+
+      <!-- Content Card -->
+      <div style="
+          background:#F5F7FA;
+          padding:25px;
+        ">
+        
+        <table style="width:100%; border-collapse:separate; font-size:15px;">
+          <tr>
+            <td style="padding:10px 0; font-weight:bold; width:160px; color:#4A5563;">Name</td>
+            <td style="padding:10px; background:#FFFFFF; border-radius:6px;">${fullName}</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 0; font-weight:bold; color:#4A5563;">Email</td>
+            <td style="padding:10px; background:#FFFFFF; border-radius:6px;">${email}</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 0; font-weight:bold; color:#4A5563;">Company</td>
+            <td style="padding:10px; background:#FFFFFF; border-radius:6px;">${company}</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 0; font-weight:bold; color:#4A5563;">Designation</td>
+            <td style="padding:10px; background:#FFFFFF; border-radius:6px;">${designation}</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 0; font-weight:bold; color:#4A5563;">Message</td>
+            <td style="padding:10px; background:#FFFFFF; border-radius:6px;">${message}</td>
+          </tr>
         </table>
 
-        <p style="margin-top:25px; font-size:14px; color:#888; text-align:center;">
+        <p style="
+            margin-top:25px;
+            font-size:13px;
+            text-align:center;
+            color:#4A5563;
+          ">
           This email was generated automatically from the Haitech website contact form.
         </p>
 
       </div>
     </div>
-  `;
+
+    <!-- DARK MODE -->
+    <style>
+      @media (prefers-color-scheme: dark) {
+        body {
+          background:#1F1F1F !important;
+          color:#EAEAEA !important;
+        }
+        div[style*="max-width"] {
+          background:#2A2A2A !important;
+          border-color:#3A3A3A !important;
+        }
+        td[style*="background:#FFFFFF"] {
+          background:#3A3A3A !important;
+          color:#EAEAEA !important;
+        }
+        div[style*="background:#CFE9F7"] {
+          background:#2D4F63 !important;
+          color:#EAEAEA !important;
+        }
+        h1, h2, p, td {
+          color:#EAEAEA !important;
+        }
+        a {
+          background:#CDEB6B !important;
+          color:#22252A !important;
+        }
+      }
+    </style>
+
+  </body>
+  </html>
+`;
 
   try {
     await transporter.sendMail({
-      from: `"Haitech Website Inquiry" <${process.env.EMAIL_USER}>`,
-      to: process.env.TO_EMAIL,
-      subject: `New Inquiry from ${fullName}`,
-      html: emailHtml,
+     from: `"Haitech Website Inquiry" <${process.env.EMAIL_USER}>`,
+    to: process.env.TO_EMAIL,
+    subject: `New Inquiry from ${fullName}`,
+    html: emailHtml,
     });
 
     console.log("Email sent successfully");
